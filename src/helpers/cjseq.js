@@ -216,7 +216,7 @@ export class CityJSONSeqUtils {
       }
 
       const text = await response.text();
-      await this.load(text);
+      return await this.toCityJSON(text);
 
     } catch (error) {
 
