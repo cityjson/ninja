@@ -1,5 +1,9 @@
 <template>
-  <div class="h-100">
+  <div
+    class="h-100"
+    @dragover.prevent
+    @drop.prevent="dropFile"
+  >
     <div
       id="helpModal"
       class="modal fade"
@@ -1008,12 +1012,21 @@ export default {
 			}
 
 		},
-		 selectedFile() {
+		 dropFile( event ) {
+
+			const files = event.dataTransfer && event.dataTransfer.files;
+			if ( ! files || files.length === 0 ) return;
+			this.selectedFile( files[ 0 ] );
+
+		},
+		selectedFile( droppedFile = null ) {
 
 			this.loading = true;
+			this.error_message = "";
 			let cm;
 
-			let file = this.$refs.cityJSONFile.files[ 0 ];
+			const input = this.$refs.cityJSONFile;
+			let file = droppedFile && droppedFile.name ? droppedFile : ( input && input.files[ 0 ] );
 			if ( ! file ) {
 
 				this.error_message = "No file selected!";
