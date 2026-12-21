@@ -729,6 +729,7 @@ import CityObjectCard from './lib-components/CityObjectCard.vue';
 import CityObjectsTree from './lib-components/CityObjectsTree.vue';
 import ThreeJsViewer from './lib-components/ThreeJsViewer.vue';
 import { CityJSONSeqUtils } from './helpers/cjseq';
+import { parseJsonText } from './helpers/json';
 import $ from 'jquery';
 import _ from 'lodash';
 
@@ -1063,7 +1064,7 @@ export default {
 				} else {
 
 					// For regular CityJSON files, parse and validate
-					cm = JSON.parse( fileContent );
+					cm = parseJsonText( fileContent );
 
 					if ( this.validateCityJSON( cm ) === false ) {
 
