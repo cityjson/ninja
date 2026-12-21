@@ -1011,6 +1011,7 @@ export default {
 		 selectedFile() {
 
 			this.loading = true;
+			this.error_message = null;
 			let cm;
 
 			let file = this.$refs.cityJSONFile.files[ 0 ];
@@ -1040,49 +1041,79 @@ export default {
 
 			}
 
-			let reader = new FileReader();
-			reader.readAsText( file, "UTF-8" );
+			const reader = new FileReader();
 			reader.onload = async evt => {
 
-				const fileContent = evt.target.result;
+				try {
 
-				if ( this.file_type === "jsonl" ) {
+					const fileContent = evt.target.result;
 
-					// For CityJSONSeq files, validate the first line
-					if ( CityJSONSeqUtils.validateCityJSONSeq( fileContent ) === false ) {
+					if ( this.file_type === "jsonl" ) {
 
-						this.error_message = 'Invalid CityJSONSeq file';
-						this.loading = false;
+						// For CityJSONSeq files, validate the first line
+						if ( CityJSONSeqUtils.validateCityJSONSeq( fileContent ) === false ) {
+
+							this.error_message = 'Invalid CityJSONSeq file';
+							return;
+
+						}
+
+						const util = new CityJSONSeqUtils();
+						cm = await util.toCityJSON( fileContent );
+
+					} else {
+
+						// For regular CityJSON files, parse and validate
+						try {
+
+							cm = JSON.parse( fileContent );
+
+						} catch ( parseError ) {
+
+							this.error_message = 'Invalid CityJSON file: ' + parseError.message;
+							return;
+
+						}
+
+						if ( this.validateCityJSON( cm ) === false ) {
+
+							return;
+
+						}
+
+					}
+
+					if ( ! cm || typeof cm.CityObjects !== 'object' || cm.CityObjects === null || Array.isArray( cm.CityObjects ) ) {
+
+						this.error_message = 'Invalid CityJSON: missing CityObjects';
 						return;
 
 					}
 
-					const util = new CityJSONSeqUtils();
-					cm = await util.toCityJSON( fileContent );
+					this.performanceMode = Object.keys( cm.CityObjects ).length > 10000;
+					this.citymodel = this.performanceMode ? Object.freeze( cm ) : cm;
+					this.has_versions = "versioning" in cm;
 
-				} else {
+					this.file_loaded = true;
 
-					// For regular CityJSON files, parse and validate
-					cm = JSON.parse( fileContent );
+				} catch ( error ) {
 
-					if ( this.validateCityJSON( cm ) === false ) {
+					this.error_message = 'Failed to load file: ' + ( error && error.message ? error.message : error );
 
-						this.loading = false;
-						return;
+				} finally {
 
-					}
+					this.loading = false;
 
 				}
 
+			};
+			reader.onerror = () => {
 
-				this.performanceMode = Object.keys( cm.CityObjects ).length > 10000;
-				this.citymodel = this.performanceMode ? Object.freeze( cm ) : cm;
-				this.has_versions = "versioning" in cm;
-
-				this.file_loaded = true;
+				this.error_message = 'Failed to read file!';
 				this.loading = false;
 
 			};
+			reader.readAsText( file, "UTF-8" );
 
 		},
 		download( filename, text ) {
