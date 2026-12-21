@@ -12,7 +12,7 @@ export function getIconStyle( cityobj, with_colour = true ) {
 		"Bridge": [ 'fas', 'fa-archway', 'text-dark', 'mr-1' ],
 		"BridgePart": [ 'fas', 'fa-archway', 'text-secondary', 'mr-1' ],
 		"BridgeInstallation": [ 'fas', 'fa-archway', 'text-primary', 'mr-1' ],
-		"BridgeConstructionElement": [ 'fas', 'fa-archway', 'text-warning', 'mr-1' ],
+		"BridgeConstructiveElement": [ 'fas', 'fa-archway', 'text-warning', 'mr-1' ],
 		"BridgeRoom": [ 'fas', 'fa-door-open', 'text-warning', 'mr-1' ],
 		"BridgeFurniture": [ 'far', 'fa-couch', 'text-warning', 'mr-1' ],
 		"CityObjectGroup": [ 'fas', 'fa-cubes', 'text-dark', 'mr-1' ],
@@ -28,20 +28,22 @@ export function getIconStyle( cityobj, with_colour = true ) {
 		"Tunnel": [ 'fas', 'fa-dot-circle', 'text-dark', 'mr-1' ],
 		"TunnelPart": [ 'fas', 'fa-dot-circle', 'text-dark', 'mr-1' ],
 		"TunnelInstallation": [ 'fas', 'fa-dot-circle', 'text-dark', 'mr-1' ],
+		"TunnelConstructiveElement": [ 'fas', 'fa-dot-circle', 'text-dark', 'mr-1' ],
 		"TunnelFurniture": [ 'far', 'fa-couch', 'text-dark', 'mr-1' ],
+		"TunnelHollowSpace": [ 'fas', 'fa-dot-circle', 'text-dark', 'mr-1' ],
 		"WaterBody": [ 'fas', 'fa-water', 'text-primary', 'mr-1' ]
 	};
 
 	if ( cityobj.type in type_icons ) {
 
-		var icon_style = type_icons[ cityobj.type ];
+		const icon_style = type_icons[ cityobj.type ];
 		if ( ! with_colour ) {
 
-			icon_style.splice( 2, 1 );
+			return [ icon_style[0], icon_style[1], ...icon_style.slice( 3 ) ];
 
 		}
 
-		return icon_style;
+		return [ ...icon_style ];
 
 	} else if ( cityobj.type.startsWith( '+' ) ) {
 
