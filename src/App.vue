@@ -965,23 +965,37 @@ export default {
 			this.file_type = "json";
 
 		},
-		matches( coid, cityobject ) {
+		matches( coid, cityobject, visited = new Set() ) {
 
-			var regex = RegExp( this.search_term, "i" );
-			var obj_json = JSON.stringify( cityobject );
-			if ( cityobject.children && cityobject.children.length > 0 ) {
+			if ( ! cityobject || visited.has( coid ) ) {
 
-				return regex.test( coid ) || regex.test( obj_json ) || cityobject.children.some( obj_id => {
+				return false;
 
-					return this.matches( obj_id, this.citymodel.CityObjects[ obj_id ] );
+			}
+
+			visited.add( coid );
+
+			const escapedTerm = String( this.search_term || "" ).replace( /[.*+?^${}()|[\]\\]/g, "\\$&" );
+			const regex = new RegExp( escapedTerm, "i" );
+			const obj_json = JSON.stringify( cityobject );
+			if ( regex.test( coid ) || regex.test( obj_json ) ) {
+
+				return true;
+
+			}
+
+			if ( Array.isArray( cityobject.children ) && cityobject.children.length > 0 ) {
+
+				const cityobjects = this.citymodel && this.citymodel.CityObjects ? this.citymodel.CityObjects : {};
+				return cityobject.children.some( obj_id => {
+
+					return this.matches( obj_id, cityobjects[ obj_id ], visited );
 
 				} );
 
-			} else {
-
-				return regex.test( coid ) || regex.test( obj_json );
-
 			}
+
+			return false;
 
 		},
 		validateCityJSON( cm ) {
